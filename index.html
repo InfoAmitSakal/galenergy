@@ -1,0 +1,55 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>גל מדליק את העיר</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#184563,#08152d 70%);min-height:100vh;font:18px/1.4 Arial;color:white}main{max-width:640px;margin:auto;padding:16px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:bold;font-size:21px}#score{color:#ffdf69}#city{height:110px;display:flex;align-items:end;justify-content:space-around;border-bottom:3px solid #6adccc;background:radial-gradient(circle at 12% 23%,#fffadb 0 13px,transparent 14px),radial-gradient(#ffffff77 1px,transparent 1px) 0 0/43px 31px}.tower{background:#203b59;border:2px solid #406584;border-bottom:none;width:10%;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:6px}.tower i{background:#091e39;border-radius:1px}.on i{background:#ffdf69;box-shadow:0 0 9px #ffd84388}.on{background:#235876}#panel{background:#f6f9fc;color:#142b45;padding:clamp(15px,4vw,26px);border-radius:20px;margin:14px 0}h2{font-size:23px;line-height:1.25;margin:12px 0 16px}button{font: bold 18px Arial;line-height:1.3;border:2px solid #d2dfec;color:#173654;background:white;border-radius:13px;padding:13px;width:100%;margin:4px 0;cursor:pointer;touch-action:manipulation}button:active{transform:scale(.99)}button:disabled{cursor:default;opacity:1}button.go{background:#087463;border-color:#087463;color:white}.yes{background:#d5f8e9;border-color:#119171}.no{background:#ffe5e0;border-color:#d85c50}.line,small{font-size:15px;font-weight:bold;color:#126e69}#feedback{margin-top:9px}#feedback p{margin:6px 0 10px}table{border-collapse:collapse;width:100%;font-size:16px}td,th{padding:6px;border:1px solid #c8d8e5}th{background:#153957;color:white}.chart{display:flex;align-items:end;gap:6%;height:132px;background:repeating-linear-gradient(to top,#cee0e8 0 1px,transparent 1px 22px);padding:0 6%;margin-bottom:32px}.bar{background:#168979;flex:1;text-align:center;border-radius:6px 6px 0 0;position:relative}.bar b,.bar span{position:absolute;left:0;right:0;font-size:15px;top:-21px}.bar span{top:100%}#chain{padding:10px;background:#e0edf7;border-radius:10px;font-weight:bold}footer{text-align:center;color:#bcd4e8;font-size:15px}progress{width:100%;accent-color:#0b927a;height:9px}button:focus-visible{outline:3px solid #e69a15}
+
+body{min-height:100svh}main{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+button{min-height:48px;-webkit-appearance:none;appearance:none;-webkit-text-fill-color:currentColor}
+table{table-layout:fixed;margin-bottom:12px}td,th{overflow-wrap:anywhere}td:first-child,th:first-child{width:26%}
+#feedback{scroll-margin-bottom:16px}#chain{margin-bottom:8px}#score{white-space:nowrap}
+@media(max-width:520px){main{padding:12px 10px 22px}#city{height:83px}.tower{padding:4px;gap:4px}#panel{padding:14px;margin:10px 0}h2{font-size:21px}button{padding:11px 7px}td,th{padding:5px 3px;font-size:15px}.chart{padding:0 2%;gap:4%}header{font-size:19px}#panel:has(#chain) button{min-height:45px;padding:8px;margin:3px 0}}
+@media(max-width:360px){header{font-size:17px}.bar span{font-size:13px}#panel{padding:11px}h2{font-size:19px}}
+@media(max-height:500px){#city{height:48px}.tower{gap:2px;padding:2px}}
+</style><main><header>גל מדליק את העיר <span id="score"></span></header><div id="city"></div><section id="panel"></section><footer>מדעים • כיתה ו׳</footer></main><script>
+const $=id=>document.getElementById(id),panel=$('panel');
+let bank=[
+['זיהוי אנרגיה','איזו אנרגיה אגורה בקפיץ דחוס של צעצוע?','אלסטית|תנועה|קול','הקפיץ אוגר אנרגיה כשדוחסים אותו. כשהוא משתחרר הוא יכול להזיז את הצעצוע.'],
+['זיהוי אנרגיה','תפוח תלוי גבוה על עץ. איזו אנרגיה יש לו בגלל המיקום שלו?','גובה|כימית|חום','הגובה מעל הקרקע הוא הרמז. בתפוח יש גם אנרגיה כימית, אבל היא קשורה לחומרים שבו.'],
+['זיהוי אנרגיה','מהו מקור אנרגיה?','השמש|אנרגיית אור|אנרגיית חום','השמש היא המקור. אור וחום הם סוגי אנרגיה שאנחנו מקבלים ממנה.'],
+['זיהוי אנרגיה','מה משותף למזון, לדלק ולסוללה?','אגורה בהם אנרגיה כימית|כולם מקורות מתחדשים|כולם מפיקים אור ישירות','אנרגיה כימית אגורה בחומרים ומשתחררת בתגובה כימית.'],
+['המרות ומעברים','גל בולם באופניים. למה הבלמים מתחממים?','אנרגיית תנועה הופכת לחום|חום הופך לתנועה|אנרגיית התנועה נעלמת','החיכוך בבלמים גורם להמרת אנרגיית תנועה לחום. האנרגיה נשמרת.'],
+['המרות ומעברים','תה חם מחמם כוס קרה. מה קורה בין התה לכוס?','מעבר אנרגיה|המרת אנרגיה','חום עובר מגוף חם לגוף קר יותר. סוג האנרגיה נשאר זהה.'],
+['המרות ומעברים','נכון או לא נכון? נורה דולקת הופכת את כל האנרגיה החשמלית לאור.','לא נכון|נכון','חלק מהאנרגיה החשמלית הופך לחום. גם בנורת לד נפלט מעט חום.'],
+['המרות ומעברים','סדר את גלגולי האנרגיה בפנס, מהסוללה ועד שהפנס מאיר.','כימית בסוללה|חשמלית|אור וחום','הסוללה מספקת אנרגיה חשמלית לנורה, והנורה מפיצה אור וחום.','order'],
+['תחנת הכוח','סדר את הדרך מהדלק ועד לבית בתחנת כוח קיטורית.','דלק|דוד קיטור|טורבינה|מחולל|רשת החשמל|בית','הדוד מחמם מים. הקיטור מסובב את הטורבינה והיא מסובבת את המחולל.','order'],
+['תחנת הכוח','איזו המרה מתרחשת במחולל (גנרטור)?','מתנועה לחשמל|מחשמל לתנועה|מחום לאור','התנועה של מגנט ביחס לסליל תיל גורמת לזרם חשמלי במעגל סגור.'],
+['תחנת הכוח','נכון או לא נכון? מגנט קבוע שנח בלי לזוז ליד סליל נייח מייצר בו זרם קבוע.','לא נכון|נכון','בניסוי שלמדת צריך להזיז את המגנט ביחס לסליל כדי ליצור זרם.'],
+['תחנת הכוח','למה בנו תחנות פחמיות רבות בישראל ליד הים?','כדי לקרר במי ים ולקבל פחם באוניות|כי הגלים מסובבים את הטורבינה|כי צריך הרבה אור שמש','מי הים עוזרים בקירור. הפחם מגיע באוניות, והקיטור הוא שמסובב את הטורבינה.'],
+['בחירת תחנה','איזו תחנה יכולה להפיק חשמל בלילה בלי רוח ומזהמת פחות מפחם?','גז טבעי|פאנלים סולאריים|רוח','גז טבעי זמין גם בלילה ללא רוח. הוא מקור מתכלה ושריפתו עדיין פולטת גזי חממה.','table'],
+['בחירת תחנה','באיזו שיטה מפיקים חשמל ישירות בלי טורבינה?','פאנלים סולאריים|תחנה פחמית|טורבינות רוח','תאים סולאריים הופכים אור ישירות לחשמל. בנגב יש הרבה ימי שמש ושטחים פתוחים.','table'],
+['בחירת תחנה','באיזו קבוצה כל המקורות מתחדשים?','שמש, רוח ומים זורמים|שמש, פחם ורוח|מים, נפט וגז טבעי','שמש, רוח ומים זורמים מתחדשים בטבע. גם ביומסה וחום מתוך כדור הארץ הם מקורות מתחדשים.'],
+['בחירת תחנה','למה כדאי להחליף חלק מהחשמל שמופק מפחם בחשמל מרוח?','פחות שריפת דלק ופחות זיהום אוויר|הרוח זמינה תמיד|טורבינות לעולם לא פוגעות בטבע','בזמן הפקת חשמל מרוח אין שריפת דלק. עם זאת הרוח משתנה והכנפיים עלולות לפגוע בציפורים.'],
+['צריכת חשמל','באיזה חודש נצרך הכי הרבה חשמל?','יולי|יוני|אוגוסט','העמודה הגבוהה ביותר היא של יולי, עם 450 קוט״ש.','chart'],
+['צריכת חשמל','בכמה עלתה הצריכה ממאי ליולי?','250 קוט״ש|150 קוט״ש|650 קוט״ש','ביולי נצרכו 450 קוט״ש ובמאי 200. מחסרים 200 מ־450 ומקבלים 250 קוט״ש.','chart'],
+['צריכת חשמל','נכון או לא נכון? הדיאגרמה מוכיחה שהמזגן גרם לעלייה בצריכה ביולי.','לא נכון|נכון','הדיאגרמה מראה כמה חשמל נצרך. הפעלת מזגן היא סיבה אפשרית, אבל אין נתונים על המכשירים שפעלו.','chart'],
+['צריכת חשמל','איך אפשר לחסוך בחשמל בקיץ?','לכוון מזגן ל־25 מעלות ולכבות אורות מיותרים|להפעיל מזגן עם חלון פתוח|להשאיר אור דולק בחדר ריק','חיסכון בחשמל מקטין את הצורך בשריפת דלקים. גם נורות לד חסכוניות עוזרות.']
+];
+let deck,n,points,miss,seq,review;
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function city(k){$('score').textContent='⚡ '+points+' / '+deck.length;$('city').innerHTML=Array.from({length:10},(_,i)=>'<div class="tower '+(i<k?'on':'')+'" style="height:'+ [56,82,65,94,73,49,89,62,42,53][i]+'%">'+'<i></i>'.repeat(8)+'</div>').join('')}
+function btn(t,f,parent=panel){let b=document.createElement('button');b.textContent=t;b.onclick=f;parent.append(b);return b}
+function start(a=bank,r=false){deck=a;n=points=0;miss=[];review=r;draw()}
+function draw(){city(Math.floor(10*n/deck.length));if(n===deck.length){panel.innerHTML='<h2>כל העיר מוארת, גל!</h2>ענית נכון בניסיון הראשון על '+points+' מתוך '+n+' משימות.<p>'+(miss.length?'אפשר לחזור רק על מה שהיה קשה.':'כל התשובות נכונות. כל הכבוד!')+'</p>';if(miss.length)btn('תרגול חוזר ('+miss.length+')',()=>start(miss,true)).className='go';btn('משחק חדש',()=>start());return}
+let [zone,q,a,why,type]=deck[n],answers=a.split('|');seq=[];
+panel.innerHTML='<div class="line"><span>'+zone+'</span><span>משימה '+(n+1)+' מתוך '+deck.length+'</span></div><progress max="'+deck.length+'" value="'+n+'"></progress><h2>'+q+'</h2>';
+if(type==='chart')panel.innerHTML+='<small>צריכת החשמל בבית בקוט״ש</small><div class="chart">'+[200,300,450,400].map((v,i)=>'<div class="bar" style="height:'+v*.22+'px"><b>'+v+'</b><span>'+['מאי','יוני','יולי','אוגוסט'][i]+'</span></div>').join('')+'</div>';
+if(type==='table')panel.innerHTML+='<table><tr><th>תחנה<th>מה דרוש להפעלה?<th>זיהום אוויר בהפעלה<tr><td>פחם<td>שריפת פחם<td>רב<tr><td>גז טבעי<td>שריפת גז<td>פחות מפחם<tr><td>סולארית<td>אור שמש<td>ללא שריפה<tr><td>רוח<td>רוח מתאימה<td>ללא שריפה</table>';
+if(type==='order')panel.innerHTML+='<div id="chain">לחץ על השלבים לפי הסדר</div>';
+let box=document.createElement('div'),fb=document.createElement('div');fb.id='feedback';fb.setAttribute('aria-live','polite');panel.append(box,fb);
+for(let v of shuffle(answers)){let b=btn(v,()=>{if(type==='order'){seq.push(v);b.disabled=true;b.className='yes';$('chain').textContent=seq.join(' ← ');if(seq.length<answers.length){$('chain').scrollIntoView({block:'nearest'});return}}
+let ok=type==='order'?seq.join('|')===a:v===answers[0];if(ok)points++;else miss.push(deck[n]);
+for(let x of box.children){x.disabled=true;x.className=type==='order'?'':x.textContent===answers[0]?'yes':x===b?'no':''}
+if(type==='order')$('chain').textContent='הסדר הנכון מימין לשמאל • '+answers.join(' ← ');
+city(Math.floor(10*(n+1)/deck.length));fb.innerHTML='<strong>'+(ok?'נכון! ⚡':'כמעט, גל. הנה ההסבר')+'</strong><p>'+why+'</p>';btn(n+1===deck.length?'לתוצאות':'למשימה הבאה',()=>{n++;draw()},fb).className='go';fb.scrollIntoView({block:'nearest'})},box)}
+if(type==='order')btn('איפוס הסדר',()=>draw(),box);window.scrollTo(0,0);if(type==='order'&&innerHeight<760)panel.scrollIntoView()}
+deck=bank;points=0;city(0);panel.innerHTML='<h2>גל, העיר חשוכה. מוכן להדליק אותה?</h2><p>בכל שתי משימות יידלק בניין. תשובה נכונה בניסיון הראשון תזכה אותך בברק ⚡</p><p>מחכות לך 20 משימות על אנרגיה וחשמל. בסוף תוכל לנסות שוב את השאלות שבהן טעית.</p>';btn('מתחילים',()=>start()).className='go';
+</script></html>
